@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>ഈദ് പോസ്റ്റർ ജനറേറ്റർ</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css"/>
+
+<link href="https://fonts.googleapis.com/css2?family=Manjari:wght@100;400;700&family=Noto+Sans+Malayalam:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+body {
+  font-family: 'Noto Sans Malayalam', sans-serif;
+  background: #eef2f7;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+}
+
+.container {
+  background: #fff;
+  padding: 20px;
+  border-radius: 20px;
+  max-width: 400px;
+  width: 100%;
+  text-align: center;
+}
+
+input, button {
+  width: 100%;
+  padding: 12px;
+  margin-top: 10px;
+  border-radius: 30px;
+}
+
+button {
+  background: #7b2ff7;
+  color: black;
+  border: none;
+}
+
+#preview {
+  max-width: 100%;
+  margin-top: 10px;
+}
+
+canvas {
+  margin-top: 20px;
+  max-width: 100%;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>ഈദ് പോസ്റ്റർ</h2>
+
+<input type="text" id="name" placeholder="പേര് നൽകുക">
+
+<input type="file" id="photo">
+
+<img id="preview" style="display:none;">
+
+<button onclick="cropImage()">ഫോട്ടോ ക്രോപ്പ് ചെയ്യുക</button>
+<button onclick="generatePoster()">പോസ്റ്റർ ഉണ്ടാക്കുക</button>
+
+<a id="downloadLink" style="display:none">
+<button>ഡൗൺലോഡ്</button>
+</a>
+
+</div>
+
+<canvas id="canvas" width="1080" height="1920"></canvas>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+
+<script>
+let cropper;
+let croppedImage;
+
+const photo = document.getElementById('photo');
+const preview = document.getElementById('preview');
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+photo.onchange = e => {
+  const file = e.target.files[0];
+  const reader = new FileReader();
+  reader.onload = () => {
+    preview.src = reader.result;
+    preview.style.display = 'block';
+
+    if (cropper) cropper.destroy();
+
+    cropper = new Cropper(preview, {
+      aspectRatio: 1
+    });
+  };
+  reader.readAsDataURL(file);
+};
+
+function cropImage() {
+  const canvasCrop = cropper.getCroppedCanvas();
+  croppedImage = canvasCrop.toDataURL();
+  preview.src = croppedImage;
+}
+
+function generatePoster() {
+  const name = document.getElementById('name').value;
+
+  if (!name || !croppedImage) {
+    alert("പേര്യും ഫോട്ടോയും ആവശ്യമാണ്");
+    return;
+  }
+
+  const bg = new Image();
+  bg.onload = () => {
+
+    // 🔥 Background Image Draw
+    ctx.drawImage(bg, 0, 0, 1080, 1920);
+
+    const img = new Image();
+    img.onload = () => {
+
+      // 🔵 Circle Photo
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(540, 700, 200, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
+
+      ctx.drawImage(img, 340, 500, 400, 400);
+      ctx.restore();
+
+      // ✍️ Name Text
+      ctx.textAlign = "center";
+      ctx.font = "bold 60px Noto Sans Malayalam";
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(name, 540, 1400);
+
+      // ⬇️ Download
+      const link = document.getElementById("downloadLink");
+      link.href = canvas.toDataURL();
+      link.download = "poster.png";
+      link.style.display = "block";
+    };
+
+    img.src = croppedImage;
+  };
+
+  // ✅ IMPORTANT: background image file name
+  bg.src = "poster.png"; // same folder ൽ വെക്കണം
+}
+</script>
+
+</body>
+</html>
